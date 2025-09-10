@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ujian Online Informatika - Sistem Komputer</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            padding: 30px;
+            margin: 20px 0;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            color: #4a5568;
+            font-size: 2.2em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            color: #718096;
+            font-size: 1.1em;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #4a5568;
+        }
+        
+        input[type="text"], input[type="password"], select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        input[type="text"]:focus, input[type="password"]:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+            width: 100%;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .question {
+            background: #f7fafc;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .question h3 {
+            color: #2d3748;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+        
+        .options {
+            display: grid;
+            gap: 10px;
+        }
+        
+        .option {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        
+        .option:hover {
+            background: #edf2f7;
+        }
+        
+        .option input[type="radio"] {
+            margin-right: 10px;
+        }
+        
+        .timer {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #e53e3e;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: bold;
+            z-index: 1000;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            transition: width 0.3s;
+        }
+        
+        .result-card {
+            text-align: center;
+            padding: 40px;
+        }
+        
+        .score {
+            font-size: 3em;
+            font-weight: bold;
+            color: #667eea;
+            margin: 20px 0;
+        }
+        
+        .certificate {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 15px;
+            margin: 20px 0;
+            text-align: center;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .error {
+            color: #e53e3e;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+        
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+        
+        .nav-btn {
+            background: #4a5568;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        
+        .nav-btn:disabled {
+            background: #a0aec0;
+            cursor: not-allowed;
+        }
+        
+        .review-question {
+            background: #f7fafc;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .review-question.correct {
+            border-left-color: #48bb78;
+            background: #f0fff4;
+        }
+        
+        .review-question.incorrect {
+            border-left-color: #f56565;
+            background: #fffaf0;
+        }
+        
+        .review-option {
+            padding: 8px 12px;
+            margin: 5px 0;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .review-option.correct-answer {
+            background: #c6f6d5;
+            color: #22543d;
+            font-weight: 600;
+        }
+        
+        .review-option.user-answer {
+            background: #fed7d7;
+            color: #742a2a;
+        }
+        
+        .review-option.user-correct {
+            background: #c6f6d5;
+            color: #22543d;
+            font-weight: 600;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+        
+        .status-correct {
+            background: #48bb78;
+            color: white;
+        }
+        
+        .status-incorrect {
+            background: #f56565;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Login Screen -->
+        <div id="loginScreen" class="card">
+            <div class="header">
+                <h1><strong>SMAN 6 KOTA TANGSEL</strong></h1>
+				<h1>🖥️ Ujian Online Informatika</h1>
+                <p>Sistem Komputer - Single Board Computer & Arduino</p>
+                <p><strong>Kelas 12 | 30 Soal | Waktu: 90 Menit</strong></p>
+				<p><italic>by: kangThoha@2025</italic></p>
+            </div>
+            
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="username">Username:</label>
+                    <input type="text" id="username" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">Password:</label>
+                    <input type="password" id="password" required>
+                </div>
+                
+                <button type="submit" class="btn">Masuk</button>
+                <div id="loginError" class="error hidden">Username atau password salah!</div>
+            </form>
+            
+
+        </div>
+
+        <!-- Student Info Screen -->
+        <div id="studentInfoScreen" class="card hidden">
+            <div class="header">
+                <h1>📝 Data Siswa</h1>
+                <p>Berdo'a terlebih dahulu, serta</p>
+				<p>lengkapi data diri sebelum memulai ujian</p>
+            </div>
+            
+            <form id="studentForm">
+                <div class="form-group">
+                    <label for="fullName">Nama Lengkap:</label>
+                    <input type="text" id="fullName" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="studentClass">Kelas:</label>
+                    <select id="studentClass" required>
+                        <option value="">Pilih Kelas</option>
+                        <option value="XII-D1">XII-D1</option>
+                        <option value="XII-D2">XII-D2</option>
+                        <option value="XII-D3">XII-D3</option>
+                    </select>
+                </div>
+                
+                <button type="submit" class="btn">Mulai Ujian</button>
+            </form>
+        </div>
+
+        <!-- Exam Screen -->
+        <div id="examScreen" class="card hidden">
+            <div class="timer" id="timer">90:00</div>
+            
+            <div class="header">
+                <h1>📋 Ujian Informatika</h1>
+                <div class="progress-bar">
+                    <div class="progress" id="progressBar"></div>
+                </div>
+                <p>Soal <span id="currentQuestion">1</span> dari 30</p>
+            </div>
+            
+            <div id="questionContainer"></div>
+            
+            <div class="navigation">
+                <button class="nav-btn" id="prevBtn" onclick="previousQuestion()" disabled>⬅️ Sebelumnya</button>
+                <button class="nav-btn" id="nextBtn" onclick="nextQuestion()">Selanjutnya ➡️</button>
+                <button class="nav-btn hidden" id="submitBtn" onclick="submitExam()">✅ Selesai</button>
+            </div>
+        </div>
+
+        <!-- Review Screen -->
+        <div id="reviewScreen" class="card hidden">
+            <div class="header">
+                <h1>📊 Pembahasan Hasil Ujian</h1>
+                <p>Review jawaban Anda sebelum melihat sertifikat</p>
+            </div>
+            
+            <div id="reviewContainer"></div>
+            
+            <div style="text-align: center; margin-top: 30px;">
+                <button class="btn" onclick="showFinalResults()">📜 Lihat Sertifikat</button>
+            </div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="resultScreen" class="card hidden">
+            <div class="result-card">
+                <h1>🎉 Ujian Selesai!</h1>
+                <div class="score" id="finalScore">0</div>
+                <p id="scoreText">dari 30 soal</p>
+                <p id="gradeText"></p>
+                
+                <div class="certificate" id="certificatePreview">
+                    <h2>🏆 SERTIFIKAT PENCAPAIAN</h2>
+                    <h3>UJIAN INFORMATIKA - SISTEM KOMPUTER</h3>
+                    <br>
+                    <p>Diberikan kepada:</p>
+                    <h2 id="certName"></h2>
+                    <p>Kelas: <span id="certClass"></span></p>
+                    <br>
+                    <p>Telah menyelesaikan ujian dengan nilai:</p>
+                    <h1 id="certScore"></h1>
+                    <p id="certGrade"></p>
+                    <br>
+                    <p>Materi: Single Board Computer, Controller & Arduino Uno</p>
+                    <p>Diselesaikan pada: <span id="examDateTime"></span></p>
+                </div>
+                
+                <button class="btn" onclick="downloadCertificate()" style="margin-top: 20px;">📥 Download Sertifikat PDF</button>
+                <button class="btn" onclick="restartExam()" style="margin-top: 10px; background: #4a5568;">🔄 Ujian Baru</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Login credentials
+        const validCredentials = {
+            'guru': 'guru123',
+			'12d1': 'd1@h3b4t',
+			'12d2': 'd2@k3r3n',
+			'12d3': 'd3@5m4rt'
+        };
+
+        // Questions database
+        const questions = [
+            {
+                question: "Apa yang dimaksud dengan Single Board Computer (SBC)?",
+                options: [
+                    "Komputer yang hanya memiliki satu processor",
+                    "Komputer lengkap yang dibangun dalam satu papan sirkuit",
+                    "Komputer yang hanya bisa menjalankan satu program",
+                    "Komputer dengan satu slot memori",
+                    "Komputer tanpa sistem operasi"
+                ],
+                correct: 1
+            },
+            {
+                question: "Contoh Single Board Computer yang paling populer adalah:",
+                options: [
+                    "Arduino Uno",
+                    "Raspberry Pi",
+                    "Intel NUC",
+                    "BeagleBone",
+                    "Banana Pi"
+                ],
+                correct: 1
+            },
+            {
+                question: "Perbedaan utama antara Single Board Computer dan Single Board Controller adalah:",
+                options: [
+                    "SBC lebih mahal dari SBC Controller",
+                    "SBC memiliki sistem operasi lengkap, SBC Controller untuk kontrol perangkat",
+                    "SBC Controller lebih cepat dari SBC",
+                    "Tidak ada perbedaan",
+                    "SBC hanya untuk gaming"
+                ],
+                correct: 1
+            },
+            {
+                question: "Arduino Uno menggunakan mikrokontroler:",
+                options: [
+                    "ATmega168",
+                    "ATmega328P",
+                    "ATmega2560",
+                    "ATmega32U4",
+                    "ATtiny85"
+                ],
+                correct: 1
+            },
+            {
+                question: "Berapa jumlah pin digital pada Arduino Uno?",
+                options: [
+                    "12 pin",
+                    "14 pin",
+                    "16 pin",
+                    "18 pin",
+                    "20 pin"
+                ],
+                correct: 1
+            },
+            {
+                question: "Berapa jumlah pin analog input pada Arduino Uno?",
+                options: [
+                    "4 pin",
+                    "6 pin",
+                    "8 pin",
+                    "10 pin",
+                    "12 pin"
+                ],
+                correct: 1
+            },
+            {
+                question: "Tegangan operasi Arduino Uno adalah:",
+                options: [
+                    "3.3V",
+                    "5V",
+                    "9V",
+                    "12V",
+                    "24V"
+                ],
+                correct: 1
+            },
+            {
+                question: "IDE yang digunakan untuk programming Arduino adalah:",
+                options: [
+                    "Visual Studio",
+                    "Arduino IDE",
+                    "Code::Blocks",
+                    "Eclipse",
+                    "NetBeans"
+                ],
+                correct: 1
+            },
+            {
+                question: "Bahasa pemrograman yang digunakan Arduino adalah:",
+                options: [
+                    "Python",
+                    "C/C++",
+                    "Java",
+                    "JavaScript",
+                    "Assembly"
+                ],
+                correct: 1
+            },
+            {
+                question: "Fungsi setup() dalam program Arduino dijalankan:",
+                options: [
+                    "Setiap detik",
+                    "Sekali saat program dimulai",
+                    "Setiap kali ada input",
+                    "Tidak pernah",
+                    "Setiap 10 detik"
+                ],
+                correct: 1
+            },
+            {
+                question: "Fungsi loop() dalam program Arduino dijalankan:",
+                options: [
+                    "Sekali saja",
+                    "Berulang terus menerus",
+                    "Hanya saat ada error",
+                    "Setiap 5 detik",
+                    "Tidak pernah"
+                ],
+                correct: 1
+            },
+            {
+                question: "Untuk menyalakan LED pada pin 13, perintah yang digunakan adalah:",
+                options: [
+                    "digitalWrite(13, LOW)",
+                    "digitalWrite(13, HIGH)",
+                    "digitalRead(13, HIGH)",
+                    "analogWrite(13, HIGH)",
+                    "pinMode(13, HIGH)"
+                ],
+                correct: 1
+            },
+            {
+                question: "Untuk membaca nilai sensor analog, fungsi yang digunakan adalah:",
+                options: [
+                    "digitalRead()",
+                    "analogRead()",
+                    "digitalWrite()",
+                    "analogWrite()",
+                    "pinMode()"
+                ],
+                correct: 1
+            },
+            {
+                question: "Wokwi.com adalah platform untuk:",
+                options: [
+                    "Membeli komponen elektronik",
+                    "Simulasi rangkaian elektronik dan Arduino online",
+                    "Download software Arduino",
+                    "Forum diskusi Arduino",
+                    "Jual beli Arduino"
+                ],
+                correct: 1
+            },
+            {
+                question: "Keuntungan menggunakan Wokwi.com adalah:",
+                options: [
+                    "Gratis dan tidak perlu hardware fisik",
+                    "Lebih cepat dari hardware asli",
+                    "Tidak perlu internet",
+                    "Hanya bisa digunakan di Windows",
+                    "Tidak bisa menyimpan project"
+                ],
+                correct: 0
+            },
+            {
+                question: "Untuk membuat delay 1 detik dalam program Arduino, perintahnya adalah:",
+                options: [
+                    "delay(100)",
+                    "delay(1000)",
+                    "wait(1000)",
+                    "sleep(1)",
+                    "pause(1000)"
+                ],
+                correct: 1
+            },
+            {
+                question: "Pin PWM pada Arduino Uno ditandai dengan simbol:",
+                options: [
+                    "*",
+                    "~",
+                    "#",
+                    "@",
+                    "&"
+                ],
+                correct: 1
+            },
+            {
+                question: "Untuk mengatur pin sebagai output, perintahnya adalah:",
+                options: [
+                    "pinMode(pin, INPUT)",
+                    "pinMode(pin, OUTPUT)",
+                    "digitalWrite(pin, OUTPUT)",
+                    "digitalRead(pin, OUTPUT)",
+                    "analogWrite(pin, OUTPUT)"
+                ],
+                correct: 1
+            },
+            {
+                question: "Aplikasi ArduSim digunakan untuk:",
+                options: [
+                    "Membeli Arduino",
+                    "Simulasi Arduino di smartphone",
+                    "Programming Arduino",
+                    "Debugging Arduino",
+                    "Update firmware Arduino"
+                ],
+                correct: 1
+            },
+            {
+                question: "Komponen yang TIDAK termasuk dalam Arduino Uno adalah:",
+                options: [
+                    "Mikrokontroler",
+                    "USB connector",
+                    "Power jack",
+                    "WiFi module",
+                    "Reset button"
+                ],
+                correct: 3
+            },
+            {
+                question: "Untuk membaca input digital, fungsi yang digunakan adalah:",
+                options: [
+                    "analogRead()",
+                    "digitalRead()",
+                    "digitalWrite()",
+                    "analogWrite()",
+                    "digitalInput()"
+                ],
+                correct: 1
+            },
+            {
+                question: "Nilai yang dikembalikan oleh analogRead() adalah:",
+                options: [
+                    "0-255",
+                    "0-1023",
+                    "0-4095",
+                    "0-65535",
+                    "0-100"
+                ],
+                correct: 1
+            },
+            {
+                question: "Untuk mengontrol kecerahan LED, teknik yang digunakan adalah:",
+                options: [
+                    "Digital Write",
+                    "PWM (Pulse Width Modulation)",
+                    "Analog Read",
+                    "Digital Read",
+                    "Serial Communication"
+                ],
+                correct: 1
+            },
+            {
+                question: "Frekuensi PWM default pada Arduino Uno adalah:",
+                options: [
+                    "490 Hz",
+                    "980 Hz",
+                    "1000 Hz",
+                    "500 Hz",
+                    "250 Hz"
+                ],
+                correct: 0
+            },
+            {
+                question: "Untuk komunikasi serial dengan komputer, baud rate default Arduino adalah:",
+                options: [
+                    "4800",
+                    "9600",
+                    "19200",
+                    "38400",
+                    "115200"
+                ],
+                correct: 1
+            },
+            {
+                question: "Pin yang digunakan untuk komunikasi I2C pada Arduino Uno adalah:",
+                options: [
+                    "Pin 0 dan 1",
+                    "Pin A4 dan A5",
+                    "Pin 2 dan 3",
+                    "Pin 12 dan 13",
+                    "Pin 10 dan 11"
+                ],
+                correct: 1
+            },
+            {
+                question: "Untuk menampilkan data ke Serial Monitor, perintahnya adalah:",
+                options: [
+                    "Serial.write()",
+                    "Serial.print()",
+                    "Serial.read()",
+                    "Serial.available()",
+                    "Serial.begin()"
+                ],
+                correct: 1
+            },
+            {
+                question: "Kapasitas memori flash Arduino Uno adalah:",
+                options: [
+                    "16 KB",
+                    "32 KB",
+                    "64 KB",
+                    "128 KB",
+                    "256 KB"
+                ],
+                correct: 1
+            },
+            {
+                question: "SRAM pada Arduino Uno berkapasitas:",
+                options: [
+                    "1 KB",
+                    "2 KB",
+                    "4 KB",
+                    "8 KB",
+                    "16 KB"
+                ],
+                correct: 1
+            },
+            {
+                question: "Untuk project IoT sederhana, Single Board Computer yang paling cocok adalah:",
+                options: [
+                    "Arduino Uno",
+                    "Raspberry Pi",
+                    "Intel Edison",
+                    "BeagleBone Black",
+                    "Orange Pi"
+                ],
+                correct: 1
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let answers = {};
+        let timeLeft = 5400; // 90 minutes
+        let timer;
+        let studentData = {};
+        let examCompleted = false;
+
+        // Login functionality
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            if (validCredentials[username] === password) {
+                document.getElementById('loginScreen').classList.add('hidden');
+                document.getElementById('studentInfoScreen').classList.remove('hidden');
+                document.getElementById('loginError').classList.add('hidden');
+            } else {
+                document.getElementById('loginError').classList.remove('hidden');
+            }
+        });
+
+        // Student info form
+        document.getElementById('studentForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            studentData.name = document.getElementById('fullName').value;
+            studentData.class = document.getElementById('studentClass').value;
+            
+            // Check if student has already completed exam
+            const examKey = `exam_${studentData.name}_${studentData.class}`;
+            if (localStorage.getItem(examKey)) {
+                alert('⚠️ Anda sudah pernah mengerjakan ujian ini! Setiap siswa hanya boleh mengerjakan ujian sekali.');
+                return;
+            }
+            
+            document.getElementById('studentInfoScreen').classList.add('hidden');
+            document.getElementById('examScreen').classList.remove('hidden');
+            
+            startExam();
+        });
+
+        function startExam() {
+            shuffleQuestions();
+            shuffleAnswerOptions();
+            displayQuestion();
+            startTimer();
+        }
+
+        function shuffleQuestions() {
+            for (let i = questions.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [questions[i], questions[j]] = [questions[j], questions[i]];
+            }
+        }
+
+        function shuffleAnswerOptions() {
+            questions.forEach(question => {
+                const correctAnswer = question.options[question.correct];
+                const shuffledOptions = [...question.options];
+                
+                // Shuffle the options array
+                for (let i = shuffledOptions.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [shuffledOptions[i], shuffledOptions[j]] = [shuffledOptions[j], shuffledOptions[i]];
+                }
+                
+                // Update the correct answer index
+                question.options = shuffledOptions;
+                question.correct = shuffledOptions.indexOf(correctAnswer);
+            });
+        }
+
+        function displayQuestion() {
+            const question = questions[currentQuestionIndex];
+            const container = document.getElementById('questionContainer');
+            
+            container.innerHTML = `
+                <div class="question">
+                    <h3>${currentQuestionIndex + 1}. ${question.question}</h3>
+                    <div class="options">
+                        ${question.options.map((option, index) => `
+                            <div class="option" onclick="selectAnswer(${index})">
+                                <input type="radio" name="answer" value="${index}" ${answers[currentQuestionIndex] === index ? 'checked' : ''}>
+                                <span>${String.fromCharCode(65 + index)}. ${option}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+            
+            updateProgress();
+            updateNavigation();
+        }
+
+        function selectAnswer(answerIndex) {
+            answers[currentQuestionIndex] = answerIndex;
+            const radios = document.querySelectorAll('input[name="answer"]');
+            radios[answerIndex].checked = true;
+        }
+
+        function nextQuestion() {
+            if (currentQuestionIndex < questions.length - 1) {
+                currentQuestionIndex++;
+                displayQuestion();
+            }
+        }
+
+        function previousQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                displayQuestion();
+            }
+        }
+
+        function updateProgress() {
+            const progress = ((currentQuestionIndex + 1) / questions.length) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+            document.getElementById('currentQuestion').textContent = currentQuestionIndex + 1;
+        }
+
+        function updateNavigation() {
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            const submitBtn = document.getElementById('submitBtn');
+            
+            prevBtn.disabled = currentQuestionIndex === 0;
+            
+            if (currentQuestionIndex === questions.length - 1) {
+                nextBtn.classList.add('hidden');
+                submitBtn.classList.remove('hidden');
+            } else {
+                nextBtn.classList.remove('hidden');
+                submitBtn.classList.add('hidden');
+            }
+        }
+
+        function startTimer() {
+            timer = setInterval(function() {
+                timeLeft--;
+                const minutes = Math.floor(timeLeft / 60);
+                const seconds = timeLeft % 60;
+                document.getElementById('timer').textContent = 
+                    `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    submitExam();
+                }
+            }, 1000);
+        }
+
+        function submitExam() {
+            clearInterval(timer);
+            
+            // Mark exam as completed and save to localStorage
+            const examKey = `exam_${studentData.name}_${studentData.class}`;
+            const examData = {
+                name: studentData.name,
+                class: studentData.class,
+                answers: answers,
+                questions: questions,
+                completedAt: new Date().toISOString()
+            };
+            localStorage.setItem(examKey, JSON.stringify(examData));
+            examCompleted = true;
+            
+            const score = calculateScore();
+            showReview(score);
+        }
+
+        function calculateScore() {
+            let correct = 0;
+            for (let i = 0; i < questions.length; i++) {
+                if (answers[i] === questions[i].correct) {
+                    correct++;
+                }
+            }
+            return correct;
+        }
+
+        function showReview(score) {
+            document.getElementById('examScreen').classList.add('hidden');
+            document.getElementById('reviewScreen').classList.remove('hidden');
+            
+            const reviewContainer = document.getElementById('reviewContainer');
+            let reviewHTML = `
+                <div style="text-align: center; margin-bottom: 30px; padding: 20px; background: #667eea; color: white; border-radius: 10px;">
+                    <h2>📊 Hasil Ujian Anda</h2>
+                    <div style="font-size: 2em; margin: 10px 0;">${score}/${questions.length}</div>
+                    <p>Persentase: ${Math.round((score / questions.length) * 100)}%</p>
+                </div>
+            `;
+            
+            questions.forEach((question, index) => {
+                const userAnswer = answers[index];
+                const isCorrect = userAnswer === question.correct;
+                const statusClass = isCorrect ? 'correct' : 'incorrect';
+                const statusBadge = isCorrect ? 
+                    '<span class="status-badge status-correct">✓ BENAR</span>' : 
+                    '<span class="status-badge status-incorrect">✗ SALAH</span>';
+                
+                reviewHTML += `
+                    <div class="review-question ${statusClass}">
+                        <h3>${index + 1}. ${question.question} ${statusBadge}</h3>
+                        <div style="margin-top: 15px;">
+                            ${question.options.map((option, optionIndex) => {
+                                let optionClass = '';
+                                let prefix = '';
+                                
+                                if (optionIndex === question.correct) {
+                                    optionClass = 'correct-answer';
+                                    prefix = '✓ ';
+                                } else if (optionIndex === userAnswer && userAnswer !== question.correct) {
+                                    optionClass = 'user-answer';
+                                    prefix = '✗ ';
+                                } else if (optionIndex === userAnswer && userAnswer === question.correct) {
+                                    optionClass = 'user-correct';
+                                    prefix = '✓ ';
+                                }
+                                
+                                return `
+                                    <div class="review-option ${optionClass}">
+                                        <span>${prefix}${String.fromCharCode(65 + optionIndex)}. ${option}</span>
+                                        ${optionIndex === question.correct ? ' <strong>(Jawaban Benar)</strong>' : ''}
+                                        ${optionIndex === userAnswer && userAnswer !== question.correct ? ' <strong>(Jawaban Anda)</strong>' : ''}
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                        ${userAnswer === undefined ? '<p style="color: #e53e3e; margin-top: 10px;"><strong>⚠️ Tidak dijawab</strong></p>' : ''}
+                    </div>
+                `;
+            });
+            
+            reviewContainer.innerHTML = reviewHTML;
+        }
+
+        function showFinalResults() {
+            const score = calculateScore();
+            document.getElementById('reviewScreen').classList.add('hidden');
+            document.getElementById('resultScreen').classList.remove('hidden');
+            
+            const percentage = Math.round((score / questions.length) * 100);
+            let grade = '';
+            
+            if (percentage >= 90) grade = 'A (Sangat Baik)';
+            else if (percentage >= 80) grade = 'B (Baik)';
+            else if (percentage >= 70) grade = 'C (Cukup)';
+            else if (percentage >= 60) grade = 'D (Kurang)';
+            else grade = 'E (Sangat Kurang)';
+            
+            document.getElementById('finalScore').textContent = score;
+            document.getElementById('scoreText').textContent = `dari ${questions.length} soal (${percentage}%)`;
+            document.getElementById('gradeText').textContent = `Grade: ${grade}`;
+            
+            // Update certificate
+            document.getElementById('certName').textContent = studentData.name;
+            document.getElementById('certClass').textContent = studentData.class;
+            document.getElementById('certScore').textContent = `${score}/${questions.length} (${percentage}%)`;
+            document.getElementById('certGrade').textContent = grade;
+            // Set complete date and time
+            const now = new Date();
+            const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+            const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 
+                           'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+            
+            const dayName = days[now.getDay()];
+            const date = now.getDate();
+            const month = months[now.getMonth()];
+            const year = now.getFullYear();
+            const hours = now.getHours().toString().padStart(2, '0');
+            const minutes = now.getMinutes().toString().padStart(2, '0');
+            
+            const fullDateTime = `${dayName}, ${date} ${month} ${year} - ${hours}:${minutes} WIB`;
+            document.getElementById('examDateTime').textContent = fullDateTime;
+        }
+
+        function downloadCertificate() {
+            const { jsPDF } = window.jspdf;
+            // Create A5 landscape PDF (210mm x 148mm)
+            const doc = new jsPDF('landscape', 'mm', 'a4');
+            
+            const pageWidth = 290;
+            const pageHeight = 200;
+            const centerX = pageWidth / 2;
+            
+            // Draw decorative border
+            doc.setLineWidth(2);
+            doc.setDrawColor(102, 126, 234); // Blue color
+            doc.rect(10, 10, pageWidth - 20, pageHeight - 20);
+            
+            // Inner decorative border
+            doc.setLineWidth(1);
+            doc.setDrawColor(118, 75, 162); // Purple color
+            doc.rect(15, 15, pageWidth - 30, pageHeight - 30);
+            
+            // Corner decorations
+            doc.setLineWidth(3);
+            doc.setDrawColor(240, 147, 251); // Pink color
+            // Top left corner
+            doc.line(20, 20, 35, 20);
+            doc.line(20, 20, 20, 35);
+            // Top right corner
+            doc.line(pageWidth - 35, 20, pageWidth - 20, 20);
+            doc.line(pageWidth - 20, 20, pageWidth - 20, 35);
+            // Bottom left corner
+            doc.line(20, pageHeight - 35, 20, pageHeight - 20);
+            doc.line(20, pageHeight - 20, 35, pageHeight - 20);
+            // Bottom right corner
+            doc.line(pageWidth - 20, pageHeight - 35, pageWidth - 20, pageHeight - 20);
+            doc.line(pageWidth - 35, pageHeight - 20, pageWidth - 20, pageHeight - 20);
+            
+            // Header decoration
+            doc.setFillColor(102, 126, 234);
+            doc.rect(25, 25, pageWidth - 50, 15, 'F');
+            
+            // Certificate content
+            doc.setTextColor(255, 255, 255);
+            doc.setFontSize(16);
+            doc.text('🏆 SERTIFIKAT UJIAN 🏆', centerX, 35, { align: 'center' });
+            
+            doc.setTextColor(102, 126, 234);
+            doc.setFontSize(14);
+            doc.text('UJIAN INFORMATIKA - SISTEM KOMPUTER', centerX, 50, { align: 'center' });
+            
+            // Decorative line
+            doc.setLineWidth(1);
+            doc.setDrawColor(118, 75, 162);
+            doc.line(40, 55, pageWidth - 40, 55);
+            
+            doc.setTextColor(0, 0, 0);
+            doc.setFontSize(10);
+            doc.text('Dengan ini menyatakan bahwa:', centerX, 65, { align: 'center' });
+            
+            // Student name with decorative background
+            doc.setFillColor(245, 87, 108);
+            doc.roundedRect(30, 70, pageWidth - 60, 12, 3, 3, 'F');
+            
+            doc.setTextColor(255, 255, 255);
+            doc.setFontSize(16);
+            doc.text(studentData.name.toUpperCase(), centerX, 79, { align: 'center' });
+            
+            doc.setTextColor(0, 0, 0);
+            doc.setFontSize(10);
+            doc.text(`Kelas: ${studentData.class}`, centerX, 90, { align: 'center' });
+            
+            doc.text('Telah berhasil menyelesaikan ujian dengan prestasi:', centerX, 100, { align: 'center' });
+            
+            const score = calculateScore();
+            const percentage = Math.round((score / questions.length) * 100);
+            let grade = '';
+            let gradeColor = [0, 0, 0];
+            
+            if (percentage >= 90) {
+                grade = 'A (SANGAT BAIK)';
+                gradeColor = [34, 197, 94]; // Green
+            } else if (percentage >= 80) {
+                grade = 'B (BAIK)';
+                gradeColor = [59, 130, 246]; // Blue
+            } else if (percentage >= 70) {
+                grade = 'C (CUKUP)';
+                gradeColor = [245, 158, 11]; // Yellow
+            } else if (percentage >= 60) {
+                grade = 'D (KURANG)';
+                gradeColor = [249, 115, 22]; // Orange
+            } else {
+                grade = 'E (SANGAT KURANG)';
+                gradeColor = [239, 68, 68]; // Red
+            }
+            
+            // Score background
+            doc.setFillColor(gradeColor[0], gradeColor[1], gradeColor[2]);
+            doc.roundedRect(60, 105, pageWidth - 120, 15, 5, 5, 'F');
+            
+            doc.setTextColor(255, 255, 255);
+            doc.setFontSize(14);
+            doc.text(`${score}/${questions.length} (${percentage}%)`, centerX, 115, { align: 'center' });
+            
+            doc.setTextColor(gradeColor[0], gradeColor[1], gradeColor[2]);
+            doc.setFontSize(12);
+            doc.text(grade, centerX, 125, { align: 'center' });
+            
+            // Footer information
+            doc.setTextColor(0, 0, 0);
+            doc.setFontSize(8);
+            doc.text('Materi: Single Board Computer, Controller & Arduino Uno', centerX, 135, { align: 'center' });
+            
+            // Get complete date and time information
+            const now = new Date();
+            const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+            const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 
+                           'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+            
+            const dayName = days[now.getDay()];
+            const date = now.getDate();
+            const month = months[now.getMonth()];
+            const year = now.getFullYear();
+            const hours = now.getHours().toString().padStart(2, '0');
+            const minutes = now.getMinutes().toString().padStart(2, '0');
+            
+            const fullDateTime = `${dayName}, ${date} ${month} ${year} - ${hours}:${minutes} WIB`;
+            doc.text(`Diselesaikan pada: ${fullDateTime}`, centerX, 140, { align: 'center' });
+            
+            doc.save(`Sertifikat_${studentData.name.replace(/\s+/g, '_')}.pdf`);
+        }
+
+        function restartExam() {
+            if (examCompleted) {
+                alert('⚠️ Ujian sudah selesai! Setiap siswa hanya boleh mengerjakan ujian sekali. Silakan tutup halaman ini.');
+                return;
+            }
+            
+            // Reset all variables
+            currentQuestionIndex = 0;
+            answers = {};
+            timeLeft = 5400;
+            studentData = {};
+            examCompleted = false;
+            
+            // Show login screen
+            document.getElementById('resultScreen').classList.add('hidden');
+            document.getElementById('reviewScreen').classList.add('hidden');
+            document.getElementById('loginScreen').classList.remove('hidden');
+            
+            // Clear forms
+            document.getElementById('loginForm').reset();
+            document.getElementById('studentForm').reset();
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+        }
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'97cb3b061444cde6',t:'MTc1NzQ2ODU2NS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
